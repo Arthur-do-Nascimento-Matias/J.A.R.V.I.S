@@ -1,112 +1,135 @@
-
 import os
 import json
-
-from ollama import Client
+from groq import Groq
 from dotenv import load_dotenv
-from langchain_core.prompts import PromptTemplate
 
 load_dotenv()
 
-# Configuração do Ollama Cloud
-api_key = os.getenv("OLLAMA_API_KEY")
-
-if not api_key:
-    raise RuntimeError("OLLAMA_API_KEY não configurada no .env")
-
-client = Client(
-    host="https://ollama.com",
-    headers={
-        "Authorization": f"Bearer {api_key}"
-    }
-)
-
-INTENTS = [
-    "tocar_musica",
-    "tocar_playlist",
-    "parar_musica",
-    "despausar_musica",
-    "retroceder_musica",
-    "avancar_musica",
-    "acorda_crianca",
-    "perguntar_hora",
-    "perguntar_data",
-    "buscar_previsao_tempo",
-    "pesquisar_noticias",
-    "apresentar-se"
-]
-
-# Identifica a intenção do usuário e seus parâmetros
-prompt = PromptTemplate.from_template("""
-Identifique a intenção do que o usuário digita
-e os respectivos parâmetros.
-
-Não utilize caracteres especiais fora do JSON.
-
-Intenções permitidas:
-{intents}
-
-Caso a entrada do usuário não corresponda
-a nenhuma intenção, utilize "conversa".
-
-Intenção padrão: conversa
-
-Regras:
-1. O campo "intent" deve conter somente uma
-   das intenções permitidas ou "conversa".
-2. Nunca invente uma nova intenção.
-3. Sempre retorne JSON válido.
-4. "parameters" deve ser sempre um objeto JSON.
-5. Se não houver parâmetros, utilize {{}}.
-6. Não escreva explicações.
-7. Não utilize Markdown.
-8. Não coloque o JSON dentro de blocos de código.
-9. Inclua os parâmetros necessários, como
-   nome da música, localização, entre outros.
-10. Priorize a conversa. Não utilize funções
-    adicionais sem uma solicitação explícita.
-11. Caso o pedido para previsão do tempo não inclua o nome de um lugar retorne o nome vazio
-
-Pergunta do usuário:
-{pergunta}
-
-Retorne somente este formato JSON:
-
-{{
-    "intent": "conversa",
-    "parameters": {{}}
-}}
-""")
-
 def Minimax(entrada):
 
-    mensagem = prompt.format(
-        pergunta=entrada,
-        intents=", ".join(INTENTS)
+    groq = Groq(
+        api_key=os.getenv("GROQ_API_KEY_CHAT")
     )
 
-    response = client.chat(
-        model="gemma4:31b",
-        messages=[
-            {
-                "role": "user",
-                "content": mensagem
+    INTENTS = [
+        "tocar_musica",
+        "tocar_playlist",
+        "parar_musica",
+        "despausar_musica",
+        "retroceder_musica",
+        "avancar_musica",
+        "acorda_crianca",
+        "perguntar_hora",
+        "perguntar_data",
+        "buscar_previsao_tempo",
+        "pesquisar_noticias"
+    ]
+
+    personalidade = """
+Você é o módulo de reconhecimento de intenções do J.A.R.V.I.S.
+
+Sua função é interpretar comandos do usuário e identificar
+qual ação o assistente deve executar.
+
+INTENÇÕES PERMITIDAS:
+
+- tocar_musica: reproduzir uma música específica.
+- tocar_playlist: reproduzir uma playlist.
+- parar_musica: interromper a reprodução.
+- despausar_musica: continuar uma música pausada.
+- retroceder_musica: voltar para a música anterior.
+- avancar_musica: avançar para a próxima música.
+- acorda_crianca: ativar a rotina de despertar.
+- perguntar_hora: consultar o horário atual.
+- perguntar_data: consultar a data atual.
+- buscar_previsao_tempo: consultar previsão meteorológica.
+- pesquisar_noticias: pesquisar notícias.
+
+REGRAS:
+1. Escolha somente uma intenção permitida ou "conversa".
+2. Extraia os parâmetros relevantes.
+3. Se não houver parâmetros, use {}.
+4. Não execute ações.
+5. Retorne exclusivamente JSON válido.
+
+PARÂMETROS:
+- tocar_musica: musica, artista.
+- tocar_playlist: playlist.
+- buscar_previsao_tempo: localizacao.
+- pesquisar_noticias: assunto.
+
+Exemplo:
+
+Usuário: Toque Numb do Linkin Park.
+{
+    "intent": "tocar_musica",
+    "parameters": {
+        "musica": "Numb",
+        "artista": "Linkin Park"
+    }
+}
+
+Usuário: Como você está?
+{
+    "intent": "conversa",
+    "parameters": {}
+}
+"""
+
+    try:
+
+        response = groq.chat.completions.create(
+
+            model="openai/gpt-oss-20b",
+
+            messages=[
+                {
+                    "role": "system",
+                    "content": personalidade
+                },
+                {
+                    "role": "user",
+                    "content": entrada
+                }
+            ],
+
+            temperature=0,
+            max_completion_tokens=512,
+
+            response_format={
+                "type": "json_object"
             }
-        ],
-        format="json",
-        stream=False
-    )
+        )
 
-    resultado = json.loads(response.message.content)
+        conteudo = response.choices[0].message.content
 
-    # Valida a intenção
-    if resultado.get("intent") not in INTENTS:
-        resultado["intent"] = "conversa"
+        print("[GROQ RAW]", repr(conteudo))
 
-    # Garante que os parâmetros sejam um dicionário
-    if not isinstance(resultado.get("parameters"), dict):
-        resultado["parameters"] = {}
+        resultado = json.loads(conteudo)
 
-    print(resultado)
+        intent = resultado.get("intent")
+        parameters = resultado.get("parameters")
 
-    return resultado
+        if intent not in INTENTS and intent != "conversa":
+            intent = "conversa"
+
+        if not isinstance(parameters, dict):
+            parameters = {}
+
+        resultado = {
+            "intent": intent,
+            "parameters": parameters
+        }
+
+        print("[INTENTS]", resultado)
+
+        return resultado
+
+    except Exception as e:
+
+        print(f"[INTENTS] Erro: {e}")
+
+        return {
+            "intent": "conversa",
+            "parameters": {}
+        }
