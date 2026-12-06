@@ -3,8 +3,8 @@ import DOMpurify from 'dompurify'
 import { showMusicToast } from "../toaster/Toaster";
 import { error } from "three/src/utils.js";
 
-//const API_URL = import.meta.env.VITE_API_URL;
-const API_URL = "http://127.0.0.1:5000";
+const API_URL = import.meta.env.VITE_API_URL;
+//const API_URL = "http://127.0.0.1:5000";
 
     let vozes = []
     let flagGerarResposta = true
