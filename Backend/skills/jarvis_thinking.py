@@ -1,4 +1,5 @@
 import os
+from skills.web_search import pesquisar_web
 from groq import Groq
 from langchain_core.prompts import PromptTemplate
 from dotenv import load_dotenv
@@ -23,6 +24,20 @@ Sua personalidade:
 - Responda em português do Brasil.
 - Ignore quando seu nome for dito errado.
 
+REGRAS DE PESQUISA:
+
+1. Não considere o primeiro resultado como necessariamente correto.
+2. Priorize fontes oficiais dos projetos e fabricantes.
+3. Verifique a data das informações.
+4. Diferencie versões estáveis, mainline e RC.
+5. Compare informações conflitantes entre fontes.
+6. Não invente datas, versões ou funcionalidades.
+7. Não apresente informações antigas como atuais.
+8. Inclua os links das fontes utilizadas.
+
+Resultados da pesquisa na internet:
+{search}
+
 Histórico de conversa:
 {history}
 
@@ -32,11 +47,17 @@ Perguntas do usuario:
 Resposta da IA:""")
 
 
-def jarvis_thinking(pergunta, textHistory, modelo):
+def jarvis_thinking(pergunta, textHistory, difficult):
+
+    search = ""
+
+    if difficult > 0:
+        search = pesquisar_web(pergunta, difficult)
 
     mensagem = prompt.format(
         history=textHistory,
-        pergunta=pergunta
+        pergunta=pergunta,
+        search=search
     )
 
     try:

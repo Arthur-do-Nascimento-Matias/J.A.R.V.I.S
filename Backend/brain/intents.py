@@ -28,8 +28,9 @@ def Minimax(entrada):
     personalidade = """
 Você é o módulo de reconhecimento de intenções do J.A.R.V.I.S.
 
-Sua função é interpretar comandos do usuário e identificar
-qual ação o assistente deve executar.
+Sua função é interpretar comandos do usuário, identificar
+qual ação o assistente deve executar e entender qual a dificuldade ou especificidade
+do comando.
 
 INTENÇÕES PERMITIDAS:
 
@@ -51,6 +52,17 @@ REGRAS:
 3. Se não houver parâmetros, use {}.
 4. Não execute ações.
 5. Retorne exclusivamente JSON válido.
+6. Classifique a dificuldade da solicitação em difficult:
+   - 0: Perguntas que podem ser respondidas com conhecimento geral
+     ou que não precisam de informações externas.
+   - 1: Perguntas que exigem informações específicas, atualizadas
+     ou consulta pontual a fontes externas.
+   - 2: Perguntas que exigem investigação aprofundada,
+     múltiplas fontes, comparações ou análise técnica extensa.
+
+7. A dificuldade deve considerar a necessidade de pesquisa externa,
+   não apenas a complexidade intelectual.
+8. difficult deve ser sempre um número inteiro: 0, 1 ou 2.
 
 PARÂMETROS:
 - tocar_musica: musica, artista.
@@ -66,14 +78,32 @@ Usuário: Toque Numb do Linkin Park.
     "parameters": {
         "musica": "Numb",
         "artista": "Linkin Park"
-    }
+    },
+    "difficult": 0
 }
 
 Usuário: Como você está?
 {
     "intent": "conversa",
-    "parameters": {}
+    "parameters": {},
+    "difficult": 0
 }
+
+Usuário: Quais são as novidades do Python em 2026?
+{
+    "intent": "conversa",
+    "parameters": {},
+    "difficult": 1
+}
+
+Usuário: Faça uma análise comparativa das arquiteturas Transformer, 
+Mamba e RWKV, incluindo desempenho, limitações, aplicações e pesquisas recentes.
+{
+    "intent": "conversa",
+    "parameters": {},
+    "difficult": 2
+}
+
 """
 
     try:
@@ -109,6 +139,7 @@ Usuário: Como você está?
 
         intent = resultado.get("intent")
         parameters = resultado.get("parameters")
+        difficult = resultado.get("difficult")
 
         if intent not in INTENTS and intent != "conversa":
             intent = "conversa"
@@ -116,9 +147,13 @@ Usuário: Como você está?
         if not isinstance(parameters, dict):
             parameters = {}
 
+        if not isinstance(difficult, int) or isinstance(difficult, bool) or difficult not in (0, 1, 2):
+            difficult = 0
+
         resultado = {
             "intent": intent,
-            "parameters": parameters
+            "parameters": parameters,
+            "difficult": difficult
         }
 
         print("[INTENTS]", resultado)
@@ -131,5 +166,6 @@ Usuário: Como você está?
 
         return {
             "intent": "conversa",
-            "parameters": {}
+            "parameters": {},
+            "difficult": 0
         }

@@ -47,11 +47,12 @@ class Router:
 
         intent = comando["intent"]
         parameters = comando["parameters"]
+        difficult = comando["difficult"]
 
         funcao = self.funcoes.get(intent)
 
         if not funcao:
-            return jarvis_thinking(pergunta, textHistory, modelo)
+            return jarvis_thinking(pergunta, textHistory, difficult)
 
         if intent == "buscar_previsao_tempo":
             return funcao(

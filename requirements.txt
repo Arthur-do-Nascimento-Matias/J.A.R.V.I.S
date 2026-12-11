@@ -12,3 +12,4 @@ tzdata
 flask-cors
 python-dotenv
 gunicorn
+tavily-python
