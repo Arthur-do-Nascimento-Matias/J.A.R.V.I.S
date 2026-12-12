@@ -3,7 +3,7 @@ import '../menu/Menu.css'
 import '../../components/microphone/micInput'
 import { toggleMicAberto } from '../../components/microphone/micInput'
 
-function Menu({ setModeloDeIA, modeloDeIA, setTipoMicrofone, tipoMicrofone, player, toastRef, pergunta, setPergunta, resposta, chatRef }) {
+function Menu({ setModeloDeIA, modeloDeIA, player, toastRef, pergunta, setPergunta, resposta, chatRef }) {
 
     const menuRef = useRef(null)
     const refCirculoReator = useRef(null)
@@ -11,16 +11,10 @@ function Menu({ setModeloDeIA, modeloDeIA, setTipoMicrofone, tipoMicrofone, play
     const refBarra = useRef(null)
 
     function abrirMenu( menuRef, refCirculoReator, refBarra ) {
-    menuRef.current.classList.toggle('ativo')
-    refCirculoReator.current.classList.toggle('ativo')
-    refBarra.current.classList.toggle('ativo')
+        menuRef.current.classList.toggle('ativo')
+        refCirculoReator.current.classList.toggle('ativo')
+        refBarra.current.classList.toggle('ativo')
     }
-
-    useEffect(() => {
-      if(tipoMicrofone == 'aberto'){
-            toggleMicAberto(tipoMicrofone, setPergunta, modeloDeIA, player, chatRef, toastRef)
-          }
-       }, [tipoMicrofone])
     
     return(
     <>
@@ -33,12 +27,7 @@ function Menu({ setModeloDeIA, modeloDeIA, setTipoMicrofone, tipoMicrofone, play
         <div className="menu" ref={menuRef}>
             <nav>    
     
-            <p>Selecionar modo de microfone:  
-                <select className='tipoMicrofone' name="tipoMicrofone" id="tipoMicrofone" value={tipoMicrofone} onChange={e => {setTipoMicrofone(e.target.value)}}>
-                <option value="apertar">Aperte para falar</option>
-                <option value="aberto">Aberto</option>
-                </select>
-            </p>
+
             <audio id="player" ref={player} controls></audio>
     
             </nav>

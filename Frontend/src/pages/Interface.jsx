@@ -11,7 +11,6 @@ import { useState, useRef } from "react";
 function Interface() {
 
         const [modeloDeIA, setModeloDeIA] = useState("conversa")
-        const [tipoMicrofone, setTipoMicrofone] = useState('apertar')
         const player = useRef(null)
         const toastRef = useRef(null)
         const [pergunta, setPergunta] = useState("")
@@ -28,8 +27,6 @@ return (
         <Menu 
           setModeloDeIA={setModeloDeIA} 
           modeloDeIA={modeloDeIA}
-          setTipoMicrofone={setTipoMicrofone}
-          tipoMicrofone={tipoMicrofone}
           player={player}
           pergunta={pergunta}
           setPergunta={setPergunta}
@@ -48,8 +45,6 @@ return (
         <Chat 
           setModeloDeIA={setModeloDeIA} 
           modeloDeIA={modeloDeIA}
-          setTipoMicrofone={tipoMicrofone}
-          tipoMicrofone={tipoMicrofone}
           player={player}
           toastRef={toastRef}
           pergunta={pergunta}

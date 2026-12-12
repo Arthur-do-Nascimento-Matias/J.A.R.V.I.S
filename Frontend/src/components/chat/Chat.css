@@ -1,10 +1,10 @@
 #chat {
     overflow-y: scroll;
     scrollbar-width: none;
-    width: 40%;
+    width: 50%;
     max-width: 900px;
     margin: 0 auto;
-    padding-bottom: 180px;
+    padding-bottom: 80px;
     margin-top: 100px;
     display: flex;
     flex-direction: column;
@@ -27,7 +27,7 @@
     background-color: #0A0604;
     border: 2.5px solid rgb(14, 32, 39);
     border-radius: 50px;
-    transition: all 300ms ease;
+    transition: box-shadow 300ms ease, background-color 300ms ease;
     z-index: 900;
 }
 .enviarPergunta button:hover{
@@ -77,11 +77,33 @@ textarea{
 .home button img{
     cursor: pointer;
 }
+#setamic {
+    margin-right: -15px;
+    transition: all 300ms ease;
+}
+.trocarMicMenu {
+    position: fixed;
+    bottom: 120%;
+    background-color: #0A0604;
+    padding: 15px;
+    border-radius: 20px;
+    border: 2.5px solid rgb(14, 32, 39);
+    transition: all 300ms ease;
+    opacity: 0;
+}
+.trocarMicMenu:hover{
+    box-shadow: 0px 0px 20px #5F8FBA;
+    background: #151818;
+}
+.trocarMicMenu p{
+    font-size: 0.8rem;
+}
 .home {
     text-align: center;
     top: 0;
     overflow: hidden;
     z-index: 70;
+    align-items: left;
 }
 .home h1{
     color: aqua;
