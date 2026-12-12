@@ -52,18 +52,12 @@ async function falarComAntonio(texto) {
     await audioVoz.play();
 }
 
-
-let vozes = []
 let flagGerarResposta = true
 let varToastRef
 let textHistory = []
 let memoriaTemporaria
 
 /*Seta eventos de clique para os botões de microfone e de enviar texto, respectivamente*/
-/*Seleciona vozes disponíveis*/
-speechSynthesis.onvoiceschanged = () => {
-    vozes = speechSynthesis.getVoices();
-};
 
 function typeText(element, text, speed = 2, callback) {
     let i = 0;
@@ -78,7 +72,7 @@ function typeText(element, text, speed = 2, callback) {
     function typing() {
         i += 2;
 
-        element.innerHTML = text.slice(0, i);
+        element.textContent = text.slice(0, i);
         element.appendChild(cursor);
 
         if (i < text.length) {
@@ -349,7 +343,7 @@ function tratamentoDeResposta(pergunta, setPergunta, modeloDeIA, player, chatRef
     const div = document.createElement("div");
     div.classList.add("mensagem", "ia");
     chatRef.current.appendChild(div);
-
+    
     if(data.apresentacao){
         document.getElementById('root').style.opacity = 0
     }
@@ -361,8 +355,13 @@ function tratamentoDeResposta(pergunta, setPergunta, modeloDeIA, player, chatRef
 
     typeText(div, textoPlano, 5, () => {
         // depois que terminar de digitar → aplica markdown
-        div.innerHTML = DOMpurify.sanitize(marked.parse(data.resposta));
+        div.innerHTML = DOMpurify.sanitize(marked.parse(data.resposta))
+        div.querySelectorAll("a").forEach(link => {
+            link.target = "_blank"
+            link.rel = "noopener noreferrer"
+        });
     });
+
     /*Formata o texto e faz a converção para voz*/
 
     let respostaFormatada = data.resposta

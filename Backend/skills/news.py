@@ -2,7 +2,7 @@ import requests
 import feedparser
 from urllib.parse import quote
 
-def pesquisar_noticias(pesquisa):
+def pesquisar_noticias(pesquisa="mundo"):
 
     news = []
 
@@ -40,7 +40,7 @@ def pesquisar_noticias(pesquisa):
             )
 
             news.append(
-                f"{i}. {titulo}\n. Data: {data}\n<a href='{link}'>Leia a notícia completa</a>"
+                f'{i}. {titulo}\n. Data: {data}\n<a href="{link}" target="_blank">Leia a notícia completa</a>'
             )
 
     return {
