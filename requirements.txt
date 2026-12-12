@@ -13,3 +13,4 @@ flask-cors
 python-dotenv
 gunicorn
 tavily-python
+edge-tts

@@ -1,4 +1,6 @@
-from flask import Flask, request, render_template, jsonify
+from flask import Flask, request, render_template, jsonify, Response
+import asyncio
+import edge_tts
 from brain import stt, intents
 from brain.router import router
 from skills import music_player
@@ -8,6 +10,36 @@ import os
 
 app = Flask(__name__)
 CORS(app)
+
+async def gerar_audio(texto):
+    comunicacao = edge_tts.Communicate(
+        texto,
+        "pt-BR-AntonioNeural",
+        rate="-5%",
+        pitch="-2Hz"
+    )
+    audio = bytearray()
+    async for trecho in comunicacao.stream():
+        if trecho["type"] == "audio":
+            audio.extend(trecho["data"])
+
+    return bytes(audio)
+
+@app.route('/tts', methods=['POST'])
+def sintetizar_voz():
+    try:
+        data = request.get_json()
+        texto = data.get("texto", "").strip()
+        if not texto:
+            return jsonify({"erro": "Texto vazio"}), 400
+
+        audio = asyncio.run(gerar_audio(texto))
+        return Response(audio, mimetype="audio/mpeg", headers={"Cache-Control": "no-store"})
+
+    except Exception as e:
+        print("Erro na síntese de voz: ", e)
+        return jsonify({"erro": "Não foi possível gerar o áudio"}), 500
+
 
 #Rota onde é enviada a entrada do microfone para ser transformada em texto
 @app.route('/transcription', methods=['POST'])
